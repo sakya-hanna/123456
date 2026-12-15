@@ -183,43 +183,49 @@
 
         <!-- 数据权限范围单选卡片 -->
         <a-form-item label="数据可见范围 (Data Scope)" name="dataScope">
-          <div class="scope-selector">
-            <div
-              class="scope-option-card"
-              :class="{
-                active: drawerForm.dataScope === 'ALL',
-                disabled: drawerBuiltIn
-              }"
-              @click="!drawerBuiltIn && (drawerForm.dataScope = 'ALL')"
-            >
-              <div class="scope-opt-head">
-                <a-radio :checked="drawerForm.dataScope === 'ALL'" :disabled="drawerBuiltIn">
-                  <strong>ALL · 全行全局数据视野</strong>
-                </a-radio>
+          <a-radio-group
+            v-model:value="drawerForm.dataScope"
+            :disabled="drawerBuiltIn"
+            style="width: 100%"
+          >
+            <div class="scope-selector">
+              <div
+                class="scope-option-card"
+                :class="{
+                  active: drawerForm.dataScope === 'ALL',
+                  disabled: drawerBuiltIn
+                }"
+                @click="!drawerBuiltIn && (drawerForm.dataScope = 'ALL')"
+              >
+                <div class="scope-opt-head">
+                  <a-radio value="ALL">
+                    <strong>ALL · 全行全局数据视野</strong>
+                  </a-radio>
+                </div>
+                <div class="scope-opt-desc">
+                  可统筹查看全行所有支行客户档案、商机池与流失预警，适用于管理员及营销管理岗
+                </div>
               </div>
-              <div class="scope-opt-desc">
-                可统筹查看全行所有支行客户档案、商机池与流失预警，适用于管理员及营销管理岗
-              </div>
-            </div>
 
-            <div
-              class="scope-option-card"
-              :class="{
-                active: drawerForm.dataScope === 'SELF',
-                disabled: drawerBuiltIn
-              }"
-              @click="!drawerBuiltIn && (drawerForm.dataScope = 'SELF')"
-            >
-              <div class="scope-opt-head">
-                <a-radio :checked="drawerForm.dataScope === 'SELF'" :disabled="drawerBuiltIn">
-                  <strong>SELF · 个人管户严格隔离</strong>
-                </a-radio>
-              </div>
-              <div class="scope-opt-desc">
-                强制仅可访问本人管户客户、名下跟进商机与流失挽留记录，防止跨客户经理撞单泄密
+              <div
+                class="scope-option-card"
+                :class="{
+                  active: drawerForm.dataScope === 'SELF',
+                  disabled: drawerBuiltIn
+                }"
+                @click="!drawerBuiltIn && (drawerForm.dataScope = 'SELF')"
+              >
+                <div class="scope-opt-head">
+                  <a-radio value="SELF">
+                    <strong>SELF · 个人管户严格隔离</strong>
+                  </a-radio>
+                </div>
+                <div class="scope-opt-desc">
+                  强制仅可访问本人管户客户、名下跟进商机与流失挽留记录，防止跨客户经理撞单泄密
+                </div>
               </div>
             </div>
-          </div>
+          </a-radio-group>
         </a-form-item>
 
         <!-- 按模块分组勾选功能权限 -->

@@ -740,7 +740,7 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { Modal, message } from 'ant-design-vue';
 import {
   EyeInvisibleOutlined,
@@ -754,6 +754,7 @@ import {
 import { useAuthStore } from '@/stores/auth';
 import { customerApi } from '@/api/customer';
 
+const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 
@@ -1223,6 +1224,12 @@ function goToChurnPool(customerName) {
 }
 
 onMounted(() => {
+  if (route.query.customerNo) {
+    query.customerNo = String(route.query.customerNo);
+  }
+  if (route.query.customerName) {
+    query.customerName = String(route.query.customerName);
+  }
   fetchManagers();
   fetchList();
 });

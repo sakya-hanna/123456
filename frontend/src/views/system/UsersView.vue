@@ -326,9 +326,9 @@ const branchPresetOptions = [
 const columns = [
   { title: '员工姓名 / 账号', key: 'employee', width: 210 },
   { title: '所属支行 / 部门', dataIndex: 'branchName', key: 'branchName', width: 180 },
-  { title: '系统角色与数据范围', key: 'role', width: 210 },
+  { title: '系统角色与数据范围', key: 'role', width: 245 },
   { title: '联系电话', key: 'phone', width: 165 },
-  { title: '启用状态', key: 'status', width: 115 },
+  { title: '启用状态', key: 'status', width: 135 },
   { title: '建档时间', key: 'createdAt', width: 175 },
   { title: '操作', key: 'actions', width: 200, fixed: 'right' }
 ];
