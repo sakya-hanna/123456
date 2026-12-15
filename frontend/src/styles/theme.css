@@ -1,17 +1,79 @@
+/* =====================================================================
+ * Bank CRM · 视觉设计系统（Design Tokens + Ant Design Vue 4 全局润色）
+ * ---------------------------------------------------------------------
+ * 风格关键词：午夜海军蓝 · 香槟金点缀 · 冰川灰白层级画布 · 1px 精细描边 · 等宽金融数字
+ * 说明：
+ *  1. 旧变量（--bank-primary / --bank-navy / --bank-gold / --bank-bg / --bank-card-bg /
+ *     --bank-border / --bank-text-main / --bank-text-sub / --bank-radius）全部保留，
+ *     仅重新取值，业务页面无需任何改动即可继承新视觉。
+ *  2. 覆盖 Ant Design 内部样式时统一加 `body` 前缀，以 +1 元素优先级稳定压过 CSS-in-JS 的 :where() 选择器。
+ * ===================================================================== */
+
 :root {
-  --bank-primary: #1449a8;
-  --bank-primary-hover: #1d5fd1;
+  /* ---- 品牌主色：午夜海军蓝 ---- */
+  --bank-navy-950: #070f1f;
+  --bank-navy-900: #0a1a33;
   --bank-navy: #0b1f3a;
   --bank-navy-soft: #132c4f;
-  --bank-gold: #c89b3c;
-  --bank-bg: #f3f6fb;
+  --bank-navy-700: #1b3a66;
+  --bank-primary: #1d3e73;
+  --bank-primary-hover: #29528f;
+  --bank-primary-active: #142e58;
+  --bank-primary-soft: #eef2f8;
+
+  /* ---- 点缀色：温润香槟金（克制使用：选中态 / 私行 / 重点数据） ---- */
+  --bank-gold: #b8975a;
+  --bank-gold-light: #d9c08f;
+  --bank-gold-pale: #f6f0e3;
+  --bank-gold-deep: #8f713b;
+
+  /* ---- 冰川灰白层级画布 ---- */
+  --bank-bg: #f3f5f8;
+  --bank-bg-sunken: #eceff4;
   --bank-card-bg: #ffffff;
-  --bank-border: #e6ecf5;
-  --bank-text-main: #182436;
-  --bank-text-sub: #5c6b82;
-  --bank-radius: 12px;
+  --bank-fill: #f7f9fb;
+  --bank-border: #e3e8ef;
+  --bank-border-strong: #d3dae4;
+  --bank-divider: #edf0f4;
+
+  /* ---- 文字层级 ---- */
+  --bank-text-main: #14213a;
+  --bank-text-sub: #5a6880;
+  --bank-text-weak: #8a96a8;
+  --bank-text-inverse: #f4f6fa;
+
+  /* ---- 风险 / 业务语义色（低饱和，降低长时间办公视觉疲劳） ---- */
+  --bank-success: #1f8a65;      /* 稳健翡翠绿：正常客户 / 开发成功 */
+  --bank-success-bg: #e9f5ef;
+  --bank-warning: #c4841d;      /* 警告琥珀：流失预警 / 待处理 */
+  --bank-warning-bg: #fbf3e4;
+  --bank-danger: #c8553d;       /* 确认流失珊瑚红：已流失 / 删除 */
+  --bank-danger-bg: #fbedea;
+  --bank-info: #3a6ea5;         /* 钢蓝：进行中 / 已指派 */
+  --bank-info-bg: #ebf1f8;
+  --bank-neutral: #7b879a;      /* 中性灰：未指派 / 已关闭 */
+  --bank-neutral-bg: #f0f2f5;
+
+  /* ---- 圆角 / 阴影 / 动效 ---- */
+  --bank-radius: 10px;
+  --bank-radius-sm: 6px;
+  --bank-radius-lg: 14px;
+  --bank-shadow-xs: 0 1px 2px rgba(11, 31, 58, 0.04);
+  --bank-shadow-sm: 0 1px 2px rgba(11, 31, 58, 0.04), 0 2px 8px rgba(11, 31, 58, 0.04);
+  --bank-shadow-md: 0 4px 16px rgba(11, 31, 58, 0.07), 0 1px 3px rgba(11, 31, 58, 0.05);
+  --bank-shadow-lg: 0 18px 48px rgba(7, 15, 31, 0.18);
+  --bank-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* ---- 字体 ---- */
+  --bank-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+  --bank-font-num: "DIN Alternate", "Bahnschrift", "Roboto Mono", "SF Mono", "Segoe UI", "Consolas",
+    var(--bank-font);
 }
 
+/* =====================================================================
+ * 基础重置
+ * ===================================================================== */
 * {
   box-sizing: border-box;
 }
@@ -24,13 +86,448 @@ body,
   height: 100%;
   background: var(--bank-bg);
   color: var(--bank-text-main);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-family: var(--bank-font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
+::selection {
+  background: rgba(184, 151, 90, 0.28);
+  color: var(--bank-navy);
+}
+
+/* 细优雅滚动条 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20, 33, 58, 0.22) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(20, 33, 58, 0.18);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(20, 33, 58, 0.32);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* =====================================================================
+ * 通用工具类（业务页面可选使用）
+ * ===================================================================== */
+.num,
+.tabular-nums {
+  font-family: var(--bank-font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.amount {
+  font-family: var(--bank-font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--bank-text-main);
+  white-space: nowrap;
+}
+.amount-gold {
+  color: var(--bank-gold-deep);
+}
+.text-sub {
+  color: var(--bank-text-sub);
+}
+.text-weak {
+  color: var(--bank-text-weak);
+}
+.text-success {
+  color: var(--bank-success);
+}
+.text-warning {
+  color: var(--bank-warning);
+}
+.text-danger {
+  color: var(--bank-danger);
+}
+.text-gold {
+  color: var(--bank-gold-deep);
+}
+
+/* =====================================================================
+ * 页面卡片 / 筛选栏 / 工具栏（业务页统一外壳，语义保持兼容）
+ * ===================================================================== */
 .page-card {
+  position: relative;
   background: var(--bank-card-bg);
   border: 1px solid var(--bank-border);
   border-radius: var(--bank-radius);
-  padding: 20px;
-  box-shadow: 0 2px 10px rgba(11, 31, 58, 0.04);
+  padding: 20px 22px;
+  box-shadow: var(--bank-shadow-sm);
+}
+.page-card + .page-card {
+  margin-top: 16px;
+}
+.page-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--bank-text-main);
+}
+.page-card-title::before {
+  content: "";
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--bank-gold-light), var(--bank-gold));
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  background: var(--bank-fill);
+  border: 1px solid var(--bank-divider);
+  border-radius: var(--bank-radius-sm);
+}
+.filter-bar .ant-form-item {
+  margin-bottom: 0;
+}
+.filter-bar .ant-form-item-label > label {
+  color: var(--bank-text-sub);
+}
+
+.toolbar,
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+/* =====================================================================
+ * Ant Design Vue 4 · 组件润色
+ * ===================================================================== */
+
+/* ---- Button ---- */
+body .ant-btn {
+  box-shadow: none;
+  font-weight: 500;
+}
+body .ant-btn-primary:not(:disabled):not(.ant-btn-dangerous):not(.ant-btn-background-ghost) {
+  background: linear-gradient(180deg, var(--bank-primary-hover) 0%, var(--bank-primary) 100%);
+  box-shadow: 0 1px 2px rgba(11, 31, 58, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+body .ant-btn-primary:not(:disabled):not(.ant-btn-dangerous):not(.ant-btn-background-ghost):hover {
+  background: linear-gradient(180deg, #3360a0 0%, var(--bank-primary-hover) 100%);
+}
+body .ant-btn-primary:not(:disabled):not(.ant-btn-dangerous):not(.ant-btn-background-ghost):active {
+  background: var(--bank-primary-active);
+}
+body .ant-btn-link {
+  padding-inline: 4px;
+}
+
+/* ---- Table：表头 / 斑马 / 悬停 ---- */
+body .ant-table-wrapper .ant-table {
+  font-variant-numeric: tabular-nums;
+  color: var(--bank-text-main);
+}
+body .ant-table-wrapper .ant-table-container {
+  border-radius: var(--bank-radius-sm);
+}
+body .ant-table-wrapper .ant-table-thead > tr > th,
+body .ant-table-wrapper .ant-table-thead > tr > td {
+  background: #f4f6f9;
+  color: #43516a;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--bank-border);
+}
+body .ant-table-wrapper .ant-table-thead > tr > th::before {
+  background-color: transparent !important;
+}
+body .ant-table-wrapper .ant-table-tbody > tr > td {
+  border-bottom: 1px solid var(--bank-divider);
+  transition: background-color 0.18s var(--bank-ease);
+}
+body .ant-table-wrapper .ant-table-tbody > tr:nth-child(even):not(.ant-table-row-selected):not(.ant-table-placeholder) > td {
+  background: #fbfcfd;
+}
+body .ant-table-wrapper .ant-table-tbody > tr.ant-table-row:hover > td,
+body .ant-table-wrapper .ant-table-tbody > tr > td.ant-table-cell-row-hover {
+  background: #f1f5fa !important;
+}
+body .ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected > td {
+  background: var(--bank-gold-pale);
+}
+body .ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected:hover > td {
+  background: #f1e7d2 !important;
+}
+body .ant-table-wrapper .ant-table-pagination.ant-pagination {
+  margin: 16px 0 2px;
+}
+
+/* ---- Pagination ---- */
+body .ant-pagination .ant-pagination-item {
+  border-radius: var(--bank-radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+body .ant-pagination .ant-pagination-item-active {
+  border-color: var(--bank-primary);
+  background: var(--bank-primary);
+}
+body .ant-pagination .ant-pagination-item-active a,
+body .ant-pagination .ant-pagination-item-active:hover a {
+  color: #fff;
+}
+body .ant-pagination .ant-pagination-total-text {
+  color: var(--bank-text-sub);
+}
+
+/* ---- Tag：精致圆角、1px 描边、更克制的色彩 ---- */
+body .ant-tag {
+  border-radius: 4px;
+  padding-inline: 8px;
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+body .ant-tag-gold,
+body .ant-tag-orange {
+  color: var(--bank-warning);
+  background: var(--bank-warning-bg);
+  border-color: #efd9ae;
+}
+body .ant-tag-green,
+body .ant-tag-success {
+  color: var(--bank-success);
+  background: var(--bank-success-bg);
+  border-color: #bfe0d0;
+}
+body .ant-tag-red,
+body .ant-tag-error,
+body .ant-tag-volcano {
+  color: var(--bank-danger);
+  background: var(--bank-danger-bg);
+  border-color: #efc7bd;
+}
+body .ant-tag-blue,
+body .ant-tag-processing,
+body .ant-tag-geekblue {
+  color: var(--bank-info);
+  background: var(--bank-info-bg);
+  border-color: #c9d9eb;
+}
+
+/* ---- Drawer：头部质感 / 正文留白 / 底部操作栏 ---- */
+body .ant-drawer .ant-drawer-content {
+  background: var(--bank-card-bg);
+}
+body .ant-drawer .ant-drawer-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--bank-border);
+  background: linear-gradient(180deg, #fbfcfd 0%, #ffffff 100%);
+  position: relative;
+}
+body .ant-drawer .ant-drawer-header::after {
+  content: "";
+  position: absolute;
+  left: 24px;
+  bottom: -1px;
+  width: 36px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--bank-gold);
+}
+body .ant-drawer .ant-drawer-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--bank-text-main);
+}
+body .ant-drawer .ant-drawer-body {
+  padding: 22px 24px 28px;
+}
+body .ant-drawer .ant-drawer-footer {
+  padding: 12px 24px;
+  border-top: 1px solid var(--bank-border);
+  background: var(--bank-fill);
+}
+
+/* ---- Modal ---- */
+body .ant-modal .ant-modal-content {
+  padding: 0;
+  border-radius: var(--bank-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--bank-shadow-lg);
+}
+body .ant-modal .ant-modal-header {
+  margin: 0;
+  padding: 18px 24px 16px;
+  border-bottom: 1px solid var(--bank-divider);
+  background: linear-gradient(180deg, #fbfcfd 0%, #ffffff 100%);
+}
+body .ant-modal .ant-modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--bank-text-main);
+}
+body .ant-modal .ant-modal-close {
+  top: 16px;
+  inset-inline-end: 18px;
+}
+body .ant-modal .ant-modal-body {
+  padding: 20px 24px 8px;
+}
+body .ant-modal .ant-modal-footer {
+  margin: 0;
+  padding: 12px 24px 18px;
+}
+body .ant-modal.ant-modal-confirm .ant-modal-body {
+  padding: 24px 24px 20px;
+}
+body .ant-modal-mask {
+  background: rgba(7, 15, 31, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+/* ---- Form / 输入框 ---- */
+body .ant-form-vertical .ant-form-item-label > label,
+body .ant-form-item-label > label {
+  color: #3a4860;
+  font-weight: 500;
+}
+body .ant-input-number,
+body .ant-input-number-input {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Card / Descriptions / Statistic ---- */
+body .ant-card {
+  border-radius: var(--bank-radius);
+}
+body .ant-card-bordered {
+  border-color: var(--bank-border);
+}
+body .ant-card .ant-card-head {
+  border-bottom-color: var(--bank-divider);
+  min-height: 52px;
+}
+body .ant-card .ant-card-head-title {
+  font-weight: 600;
+}
+body .ant-descriptions .ant-descriptions-item-label {
+  color: var(--bank-text-sub);
+}
+body .ant-descriptions-bordered .ant-descriptions-item-label {
+  background: var(--bank-fill);
+}
+body .ant-descriptions-bordered .ant-descriptions-view {
+  border-color: var(--bank-border);
+}
+body .ant-statistic .ant-statistic-content {
+  font-family: var(--bank-font-num);
+  font-variant-numeric: tabular-nums;
+  color: var(--bank-text-main);
+}
+
+/* ---- Tabs：香槟金指示条 ---- */
+body .ant-tabs .ant-tabs-ink-bar {
+  background: var(--bank-gold);
+  height: 2px;
+}
+body .ant-tabs .ant-tabs-tab {
+  color: var(--bank-text-sub);
+}
+
+/* ---- Timeline / Steps / Empty / Popover / Tooltip ---- */
+body .ant-timeline .ant-timeline-item-content {
+  color: var(--bank-text-main);
+}
+body .ant-empty-description {
+  color: var(--bank-text-weak);
+}
+body .ant-tooltip .ant-tooltip-inner {
+  background: var(--bank-navy-900);
+  border-radius: var(--bank-radius-sm);
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 8px 12px;
+  box-shadow: var(--bank-shadow-md);
+}
+body .ant-tooltip .ant-tooltip-arrow::before {
+  background: var(--bank-navy-900);
+}
+body .ant-popover .ant-popover-inner {
+  border-radius: var(--bank-radius);
+  border: 1px solid var(--bank-border);
+  box-shadow: var(--bank-shadow-md);
+}
+
+/* ---- Dropdown ---- */
+body .ant-dropdown .ant-dropdown-menu {
+  padding: 6px;
+  border-radius: var(--bank-radius);
+  border: 1px solid var(--bank-border);
+  box-shadow: var(--bank-shadow-md);
+}
+body .ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item {
+  border-radius: var(--bank-radius-sm);
+  padding: 7px 12px;
+}
+
+/* ---- Message / Notification ---- */
+body .ant-message .ant-message-notice-content {
+  border-radius: var(--bank-radius);
+  border: 1px solid var(--bank-border);
+  box-shadow: var(--bank-shadow-md);
+  padding: 10px 16px;
+}
+
+/* ---- Alert ---- */
+body .ant-alert {
+  border-radius: var(--bank-radius-sm);
+}
+
+/* ---- Divider ---- */
+body .ant-divider {
+  border-block-start-color: var(--bank-divider);
+}
+
+/* =====================================================================
+ * 路由过渡（MainLayout 内容区）
+ * ===================================================================== */
+.page-fade-enter-active,
+.page-fade-leave-active {
+  transition: opacity 0.22s var(--bank-ease), transform 0.22s var(--bank-ease);
+}
+.page-fade-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.page-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-fade-enter-active,
+  .page-fade-leave-active {
+    transition: none;
+  }
 }
