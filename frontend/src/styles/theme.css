@@ -1,0 +1,36 @@
+:root {
+  --bank-primary: #1449a8;
+  --bank-primary-hover: #1d5fd1;
+  --bank-navy: #0b1f3a;
+  --bank-navy-soft: #132c4f;
+  --bank-gold: #c89b3c;
+  --bank-bg: #f3f6fb;
+  --bank-card-bg: #ffffff;
+  --bank-border: #e6ecf5;
+  --bank-text-main: #182436;
+  --bank-text-sub: #5c6b82;
+  --bank-radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bank-bg);
+  color: var(--bank-text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.page-card {
+  background: var(--bank-card-bg);
+  border: 1px solid var(--bank-border);
+  border-radius: var(--bank-radius);
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(11, 31, 58, 0.04);
+}
