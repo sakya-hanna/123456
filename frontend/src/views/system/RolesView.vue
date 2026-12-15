@@ -1,137 +1,70 @@
 <template>
   <div class="system-roles-page">
     <div class="page-card">
-      <div class="view-header">
-        <div>
-          <h2 class="view-title">角色功能权限与管户数据范围配置</h2>
-          <p class="view-subtitle">
-            基于金融双层内控模型：同时管控「菜单/按钮级功能权限」与「全行 ALL / 管户 SELF 数据隔离边界」，权限保存后对在线员工下一笔请求即时生效
-          </p>
-        </div>
-        <a-space>
-          <a-button @click="loadData">
-            <template #icon><ReloadOutlined /></template>
-            刷新
-          </a-button>
-          <a-button
-            v-if="authStore.hasPerm('system:role')"
-            type="primary"
-            @click="openCreateDrawer"
-          >
-            <template #icon><PlusOutlined /></template>
-            新增自定义角色
-          </a-button>
-        </a-space>
+      <div class="compact-toolbar">
+        <span class="toolbar-count">共 {{ roles.length }} 个角色</span>
+        <a-button
+          v-if="authStore.hasPerm('system:role')"
+          type="primary"
+          @click="openCreateDrawer"
+        >
+          <template #icon><PlusOutlined /></template>
+          新增角色
+        </a-button>
       </div>
 
-      <!-- 角色矩阵概览卡片组 -->
-      <a-spin :spinning="loading">
-        <a-row :gutter="[16, 16]" class="role-cards-grid">
-          <a-col v-for="role in roles" :key="role.id" :xs="24" :md="12" :xl="8">
-            <div class="role-card" :class="{ 'is-builtin': role.builtIn }">
-              <div class="role-card-top">
-                <div class="role-title-group">
-                  <div class="role-icon" :class="role.dataScope === 'ALL' ? 'gold' : 'blue'">
-                    <SafetyCertificateOutlined v-if="role.builtIn" />
-                    <TeamOutlined v-else />
-                  </div>
-                  <div>
-                    <div class="role-name-row">
-                      <span class="role-name">{{ role.roleName }}</span>
-                      <a-tag v-if="role.builtIn" color="gold" class="mini-tag">系统内置</a-tag>
-                    </div>
-                    <div class="role-code">{{ role.roleCode }}</div>
-                  </div>
-                </div>
-
-                <span class="scope-badge" :class="role.dataScope === 'ALL' ? 'is-all' : 'is-self'">
-                  {{ role.dataScope === 'ALL' ? '全行数据 (ALL)' : '管户隔离 (SELF)' }}
-                </span>
-              </div>
-
-              <p class="role-remark">{{ role.remark || '暂无角色职责描述' }}</p>
-
-              <div class="role-metrics">
-                <div class="metric-box">
-                  <span class="metric-label">在岗绑定员工</span>
-                  <span class="metric-val">{{ role.userCount || 0 }} <small>人</small></span>
-                </div>
-                <div class="metric-divider"></div>
-                <div class="metric-box">
-                  <span class="metric-label">已授权权限点</span>
-                  <span class="metric-val">{{ role.permissions?.length || 0 }} <small>/ {{ totalPermCount }} 项</small></span>
-                </div>
-              </div>
-
-              <div class="role-card-actions">
-                <a-button type="primary" ghost size="small" @click="openEditDrawer(role)">
-                  <template #icon><SettingOutlined /></template>
-                  配置权限与范围
-                </a-button>
-
-                <a-tooltip
-                  v-if="role.builtIn"
-                  title="内控保护：禁止删除系统内置 ADMIN 角色"
-                >
-                  <a-button size="small" danger disabled>删除</a-button>
-                </a-tooltip>
-                <a-tooltip
-                  v-else-if="role.userCount > 0"
-                  :title="`该角色仍绑定 ${role.userCount} 名员工，请先解绑后再删除`"
-                >
-                  <a-button size="small" danger disabled>删除</a-button>
-                </a-tooltip>
-                <a-popconfirm
-                  v-else
-                  :title="`确认删除角色「${role.roleName}」(${role.roleCode}) 吗？`"
-                  ok-text="确认删除"
-                  cancel-text="取消"
-                  @confirm="handleDeleteRole(role)"
-                >
-                  <a-button size="small" danger>删除</a-button>
-                </a-popconfirm>
-              </div>
-            </div>
-          </a-col>
-        </a-row>
-
-        <!-- 角色权限审计对照表 -->
-        <div class="table-section-title">角色治理明细台账</div>
-        <a-table
-          row-key="id"
-          size="middle"
-          :columns="tableColumns"
-          :data-source="roles"
-          :pagination="false"
-          :scroll="{ x: 1120 }"
-        >
-          <template #bodyCell="{ column, record }">
-            <template v-if="column.key === 'roleName'">
-              <span class="bold-navy">{{ record.roleName }}</span>
-              <a-tag v-if="record.builtIn" color="gold" style="margin-left: 6px">内置</a-tag>
-            </template>
-            <template v-else-if="column.key === 'roleCode'">
-              <code class="code-chip">{{ record.roleCode }}</code>
-            </template>
-            <template v-else-if="column.key === 'dataScope'">
-              <a-tag :color="record.dataScope === 'ALL' ? 'gold' : 'blue'">
-                {{ record.dataScope === 'ALL' ? 'ALL · 全行全局数据' : 'SELF · 个人管户隔离' }}
-              </a-tag>
-            </template>
-            <template v-else-if="column.key === 'permCount'">
-              <span class="mono-num">{{ record.permissions?.length || 0 }} / {{ totalPermCount }} 项</span>
-            </template>
-            <template v-else-if="column.key === 'updatedAt'">
-              <span class="mono-num">{{ formatDateTime(record.updatedAt) }}</span>
-            </template>
-            <template v-else-if="column.key === 'action'">
-              <a-button type="link" size="small" @click="openEditDrawer(record)">
-                权限抽屉配置
-              </a-button>
-            </template>
+      <a-table
+        row-key="id"
+        size="middle"
+        :loading="loading"
+        :columns="tableColumns"
+        :data-source="roles"
+        :pagination="false"
+        :scroll="{ x: 910 }"
+      >
+        <template #bodyCell="{ column, record }">
+          <template v-if="column.key === 'roleName'">
+            <span class="bold-navy">{{ record.roleName }}</span>
+            <a-tag v-if="record.builtIn" color="gold" style="margin-left: 6px">内置</a-tag>
           </template>
-        </a-table>
-      </a-spin>
+          <template v-else-if="column.key === 'roleCode'">
+            <code class="code-chip">{{ record.roleCode }}</code>
+          </template>
+          <template v-else-if="column.key === 'dataScope'">
+            <a-tag :color="record.dataScope === 'ALL' ? 'gold' : 'blue'">
+              {{ record.dataScope === 'ALL' ? '全行数据' : '管户隔离' }}
+            </a-tag>
+          </template>
+          <template v-else-if="column.key === 'permCount'">
+            <span class="mono-num">{{ record.permissions?.length || 0 }} / {{ totalPermCount }}</span>
+          </template>
+          <template v-else-if="column.key === 'updatedAt'">
+            <span class="mono-num">{{ formatDateTime(record.updatedAt) }}</span>
+          </template>
+          <template v-else-if="column.key === 'action'">
+            <a-space :size="4">
+              <a-button type="link" size="small" @click="openEditDrawer(record)">
+                配置权限
+              </a-button>
+              <a-tooltip v-if="record.builtIn" title="系统内置角色不可删除">
+                <a-button type="link" size="small" danger disabled>删除</a-button>
+              </a-tooltip>
+              <a-tooltip v-else-if="record.userCount > 0" :title="`仍有 ${record.userCount} 名绑定员工`">
+                <a-button type="link" size="small" danger disabled>删除</a-button>
+              </a-tooltip>
+              <a-popconfirm
+                v-else
+                :title="`确认删除角色「${record.roleName}」吗？`"
+                ok-text="删除"
+                cancel-text="取消"
+                @confirm="handleDeleteRole(record)"
+              >
+                <a-button type="link" size="small" danger>删除</a-button>
+              </a-popconfirm>
+            </a-space>
+          </template>
+        </template>
+      </a-table>
     </div>
 
     <!-- 右侧权限矩阵与数据范围配置抽屉 -->
@@ -340,14 +273,13 @@ const roleRules = {
 };
 
 const tableColumns = [
-  { title: '角色名称', key: 'roleName', width: 175 },
-  { title: '角色编码', key: 'roleCode', width: 165 },
-  { title: '数据权限口径', key: 'dataScope', width: 185 },
-  { title: '在岗人数', dataIndex: 'userCount', key: 'userCount', width: 95 },
-  { title: '授权权限数', key: 'permCount', width: 120 },
-  { title: '职责说明', dataIndex: 'remark', key: 'remark', width: 220, ellipsis: true },
-  { title: '最近更新时间', key: 'updatedAt', width: 170 },
-  { title: '操作', key: 'action', width: 145, fixed: 'right' }
+  { title: '角色名称', key: 'roleName', width: 145 },
+  { title: '角色编码', key: 'roleCode', width: 145 },
+  { title: '数据范围', key: 'dataScope', width: 105 },
+  { title: '员工', dataIndex: 'userCount', key: 'userCount', width: 68 },
+  { title: '权限项', key: 'permCount', width: 85 },
+  { title: '职责说明', dataIndex: 'remark', key: 'remark', width: 222, ellipsis: true },
+  { title: '操作', key: 'action', width: 140 }
 ];
 
 const allPermCodes = computed(() =>
@@ -490,6 +422,19 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.compact-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.toolbar-count {
+  font-size: 13px;
+  color: #5c6b82;
+}
+
 .view-header {
   display: flex;
   flex-wrap: wrap;

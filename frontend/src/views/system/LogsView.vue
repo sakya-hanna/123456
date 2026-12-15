@@ -1,63 +1,34 @@
 <template>
   <div class="system-logs-page">
     <div class="page-card">
-      <div class="view-header">
-        <div>
-          <h2 class="view-title">全链路操作审计日志</h2>
-          <p class="view-subtitle">
-            满足商业银行信息科技内控合规要求，对商机指派、开发转正、客户移交、确认流失与权限调整全程不可篡改留痕
-          </p>
-        </div>
-        <a-space>
-          <span class="audit-stat-pill">
-            <AuditOutlined /> 累计检索记录 <strong>{{ pagination.total }}</strong> 条
-          </span>
-          <a-button @click="fetchLogs">
-            <template #icon><ReloadOutlined /></template>
-            刷新日志
-          </a-button>
-        </a-space>
-      </div>
-
-      <!-- 模块与关键词筛选栏 -->
-      <div class="filter-bar">
-        <a-select
-          v-model:value="filters.module"
-          placeholder="全部业务模块"
-          allow-clear
-          style="width: 180px"
-          @change="handleSearch"
-        >
-          <a-select-option v-for="mod in moduleOptions" :key="mod" :value="mod">
-            {{ mod }}
-          </a-select-option>
-        </a-select>
-
-        <a-input
-          v-model:value="filters.keyword"
-          placeholder="搜索操作人 / 操作动作 / 目标对象摘要"
-          allow-clear
-          style="width: 320px"
-          @pressEnter="handleSearch"
-        >
-          <template #prefix><SearchOutlined style="color: #94a3b8" /></template>
-        </a-input>
-
-        <a-button type="primary" @click="handleSearch">检索日志</a-button>
-        <a-button @click="handleReset">重置条件</a-button>
-
-        <div class="quick-module-pills">
-          <span class="pill-caption">快捷筛选：</span>
-          <span
-            v-for="quick in quickModules"
-            :key="quick"
-            class="quick-pill"
-            :class="{ active: filters.module === quick }"
-            @click="selectQuickModule(quick)"
+      <!-- 单行筛选工具栏 -->
+      <div class="compact-toolbar">
+        <a-space :size="8" wrap>
+          <a-select
+            v-model:value="filters.module"
+            placeholder="业务模块"
+            allow-clear
+            style="width: 150px"
+            @change="handleSearch"
           >
-            {{ quick }}
-          </span>
-        </div>
+            <a-select-option v-for="mod in moduleOptions" :key="mod" :value="mod">
+              {{ mod }}
+            </a-select-option>
+          </a-select>
+
+          <a-input
+            v-model:value="filters.keyword"
+            placeholder="搜索操作人 / 动作 / 摘要"
+            allow-clear
+            style="width: 260px"
+            @pressEnter="handleSearch"
+          >
+            <template #prefix><SearchOutlined style="color: #94a3b8" /></template>
+          </a-input>
+
+          <a-button @click="handleSearch">查询</a-button>
+          <a-button @click="handleReset">重置</a-button>
+        </a-space>
       </div>
 
       <!-- 审计日志数据表 -->
@@ -238,6 +209,15 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.compact-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
 .view-header {
   display: flex;
   flex-wrap: wrap;

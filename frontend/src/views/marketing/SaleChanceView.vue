@@ -1,113 +1,51 @@
 <template>
   <div class="marketing-page">
-    <!-- 顶部状态统计胶囊栏 -->
-    <div class="stat-pills-bar">
-      <div
-        v-for="pill in statPills"
-        :key="pill.key"
-        class="stat-pill"
-        :class="[{ active: activePillKey === pill.key }, `tone-${pill.tone}`]"
-        @click="selectStatPill(pill)"
-      >
-        <span class="pill-dot"></span>
-        <span class="pill-label">{{ pill.label }}</span>
-        <span class="pill-count">{{ pill.count }}</span>
-      </div>
-
-      <div class="high-value-tip" v-if="stats.highValueCount > 0">
-        <CrownOutlined />
-        <span>当前有 <b>{{ stats.highValueCount }}</b> 笔高价值重点商机待重点推进</span>
-      </div>
-    </div>
-
     <div class="page-card">
-      <!-- 页头与主操作 -->
-      <div class="section-header">
-        <div>
-          <div class="section-title">商业银行营销商机台账</div>
-          <div class="section-sub">
-            全流程管控潜在对公与零售高净值商机线索，支持防撞单核验与 CAS 乐观锁专人派单
-          </div>
-        </div>
-        <a-space>
-          <a-button @click="reloadAll" :loading="loading">
-            <template #icon><ReloadOutlined /></template>
-            刷新
-          </a-button>
-          <a-button
-            v-if="auth.hasPerm('marketing:chance:edit')"
-            type="primary"
-            @click="openCreateModal"
+      <!-- 单行极简工具栏 -->
+      <div class="compact-toolbar">
+        <a-space :size="8" wrap>
+          <a-input
+            v-model:value="filters.customerName"
+            placeholder="搜索客户名称"
+            allow-clear
+            style="width: 190px"
+            @pressEnter="handleSearch"
+          />
+          <a-select
+            v-model:value="filters.customerLevel"
+            placeholder="客户等级"
+            allow-clear
+            style="width: 136px"
+            @change="handleSearch"
           >
-            <template #icon><PlusOutlined /></template>
-            录入营销机会
-          </a-button>
-        </a-space>
-      </div>
-
-      <!-- 多条件筛选栏 -->
-      <div class="filter-bar">
-        <a-input
-          v-model:value="filters.customerName"
-          placeholder="潜在客户名称"
-          allow-clear
-          style="width: 190px"
-          @pressEnter="handleSearch"
-        />
-        <a-select
-          v-model:value="filters.chanceSource"
-          placeholder="机会来源"
-          allow-clear
-          style="width: 136px"
-        >
-          <a-select-option v-for="src in BANK_CHANCE_SOURCES" :key="src" :value="src">
-            {{ src }}
-          </a-select-option>
-        </a-select>
-        <a-select
-          v-model:value="filters.customerLevel"
-          placeholder="拟定客户等级"
-          allow-clear
-          style="width: 152px"
-        >
-          <a-select-option v-for="lvl in BANK_CUSTOMER_LEVELS" :key="lvl" :value="lvl">
-            {{ lvl }}
-          </a-select-option>
-        </a-select>
-        <a-auto-complete
-          v-model:value="filters.region"
-          :options="regionAutoOptions"
-          placeholder="所在地区（如上海）"
-          allow-clear
-          style="width: 156px"
-        />
-        <a-select
-          v-model:value="filters.assignStatus"
-          placeholder="指派状态"
-          allow-clear
-          style="width: 126px"
-        >
-          <a-select-option :value="0">未指派</a-select-option>
-          <a-select-option :value="1">已指派</a-select-option>
-        </a-select>
-        <a-select
-          v-model:value="filters.devStatus"
-          placeholder="开发状态"
-          allow-clear
-          style="width: 146px"
-        >
-          <a-select-option :value="0">待启动</a-select-option>
-          <a-select-option :value="1">跟进开发中</a-select-option>
-          <a-select-option :value="2">开发成功</a-select-option>
-          <a-select-option :value="3">开发失败</a-select-option>
-        </a-select>
-        <a-space>
-          <a-button type="primary" ghost @click="handleSearch">
-            <template #icon><SearchOutlined /></template>
-            筛选
-          </a-button>
+            <a-select-option v-for="lvl in BANK_CUSTOMER_LEVELS" :key="lvl" :value="lvl">
+              {{ lvl }}
+            </a-select-option>
+          </a-select>
+          <a-select
+            v-model:value="filters.devStatus"
+            placeholder="开发状态"
+            allow-clear
+            style="width: 128px"
+            @change="handleSearch"
+          >
+            <a-select-option :value="0">待指派</a-select-option>
+            <a-select-option :value="1">开发中</a-select-option>
+            <a-select-option :value="2">已转正</a-select-option>
+            <a-select-option :value="3">已失败</a-select-option>
+          </a-select>
+          <a-button @click="handleSearch">查询</a-button>
           <a-button @click="resetFilters">重置</a-button>
         </a-space>
+
+        <a-button
+          v-if="auth.hasPerm('marketing:chance:edit')"
+          type="primary"
+          @click="openCreateModal"
+        >
+          <template #icon><PlusOutlined /></template>
+          新增商机
+        </a-button>
       </div>
 
       <!-- 商机数据表 -->
@@ -117,7 +55,7 @@
         :data-source="records"
         :loading="loading"
         :pagination="paginationConfig"
-        :scroll="{ x: 1180 }"
+        :scroll="{ x: 920 }"
         size="middle"
         @change="onTableChange"
       >
@@ -126,14 +64,15 @@
             <div class="cust-cell">
               <div class="cust-name-row">
                 <span class="cust-name">{{ record.customerName }}</span>
-                <span v-if="record.highValue && record.devStatus < 2" class="vip-chip">重点高潜</span>
+                <a
+                  v-if="record.convertedCustomerNo"
+                  class="converted-link"
+                  @click="goCustomerPage(record.convertedCustomerNo)"
+                >
+                  {{ record.convertedCustomerNo }}
+                </a>
               </div>
               <div class="chance-summary" :title="record.summary">{{ record.summary }}</div>
-              <div v-if="record.convertedCustomerNo" class="converted-row">
-                <a-tag color="success" class="mono-tag" @click="goCustomerPage(record.convertedCustomerNo)">
-                  已建档 {{ record.convertedCustomerNo }}
-                </a-tag>
-              </div>
             </div>
           </template>
 
@@ -183,20 +122,14 @@
 
           <template v-else-if="column.key === 'statusAndOwner'">
             <div class="meta-stack">
-              <div class="status-badges">
-                <a-tag :color="record.assignStatus === 1 ? 'blue' : 'orange'">
-                  {{ record.assignStatus === 1 ? '已指派' : '待指派' }}
-                </a-tag>
-                <a-tag :color="devMeta(record.devStatus).color">
+              <div>
+                <a-tag v-if="record.assignStatus === 0" color="orange">待指派</a-tag>
+                <a-tag v-else :color="devMeta(record.devStatus).color">
                   {{ devMeta(record.devStatus).label }}
                 </a-tag>
               </div>
-              <div class="sub-line" v-if="record.assignStatus === 1">
-                管户跟进：<b>{{ record.assigneeName }}</b>
-                <span v-if="record.devPlanCount">（{{ record.devPlanCount }}条计划）</span>
-              </div>
-              <div class="sub-line" v-else>
-                线索录入：{{ record.creatorName }} · {{ formatDateTime(record.createdAt) }}
+              <div class="sub-line">
+                {{ record.assignStatus === 1 ? record.assigneeName : record.creatorName }}
               </div>
             </div>
           </template>
@@ -481,12 +414,12 @@ const statPills = computed(() => [
 const regionAutoOptions = BANK_REGION_OPTIONS.map((value) => ({ value }));
 
 const columns = [
-  { title: '潜在客户与商机概要', key: 'customerInfo', width: 290 },
-  { title: '客群等级 / 渠道地区', key: 'levelAndRegion', width: 190 },
-  { title: '对接人与脱敏电话', key: 'contact', width: 175 },
-  { title: '成功几率', key: 'successRate', width: 145 },
-  { title: '派单与跟进状态', key: 'statusAndOwner', width: 230 },
-  { title: '操作', key: 'actions', fixed: 'right', width: 190 }
+  { title: '潜在客户 / 概要', key: 'customerInfo', width: 230 },
+  { title: '等级 / 地区', key: 'levelAndRegion', width: 150 },
+  { title: '联系人', key: 'contact', width: 145 },
+  { title: '成功率', key: 'successRate', width: 95 },
+  { title: '状态 / 负责人', key: 'statusAndOwner', width: 150 },
+  { title: '操作', key: 'actions', width: 150 }
 ];
 
 const paginationConfig = computed(() => ({
@@ -793,7 +726,22 @@ onMounted(() => {
 .marketing-page {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
+}
+
+.compact-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.converted-link {
+  font-size: 12px;
+  color: #1677ff;
+  font-family: Consolas, monospace;
 }
 
 .stat-pills-bar {

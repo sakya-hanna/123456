@@ -65,19 +65,6 @@
             </a-menu-item-group>
           </a-menu>
         </a-config-provider>
-
-        <div class="sider-footer" :class="{ 'is-collapsed': collapsed }">
-          <div v-if="!collapsed" class="compliance-card">
-            <div class="compliance-title">
-              <SafetyOutlined />
-              <span>安全合规运行中</span>
-            </div>
-            <div class="compliance-desc">关键业务操作全程审计留痕 · 客户敏感信息脱敏展示</div>
-          </div>
-          <a-tooltip v-else placement="right" title="安全合规运行中：关键操作全程审计留痕">
-            <span class="compliance-dot"><SafetyOutlined /></span>
-          </a-tooltip>
-        </div>
       </div>
     </a-layout-sider>
 
@@ -94,40 +81,14 @@
             <MenuUnfoldOutlined v-if="collapsed" />
             <MenuFoldOutlined v-else />
           </button>
-          <div class="title-stack">
-            <a-breadcrumb class="crm-breadcrumb" separator="/">
-              <a-breadcrumb-item>
-                <HomeOutlined />
-                <span class="crumb-text">工作台</span>
-              </a-breadcrumb-item>
-              <a-breadcrumb-item v-if="sectionTitle">{{ sectionTitle }}</a-breadcrumb-item>
-              <a-breadcrumb-item>{{ pageTitle }}</a-breadcrumb-item>
-            </a-breadcrumb>
-            <h1 class="page-heading">{{ pageTitle }}</h1>
-          </div>
+          <h1 class="page-heading">{{ pageTitle }}</h1>
         </div>
 
         <div class="header-right">
-          <a-tooltip placement="bottomRight" :overlay-style="{ maxWidth: '320px' }">
-            <template #title>
-              <div class="scope-tip">
-                <div class="scope-tip-title">{{ scopeInfo.tipTitle }}</div>
-                <div class="scope-tip-desc">{{ scopeInfo.tipDesc }}</div>
-              </div>
-            </template>
-            <span class="scope-pill" :class="auth.isAllScope ? 'is-all' : 'is-self'">
-              <GlobalOutlined v-if="auth.isAllScope" />
-              <LockOutlined v-else />
-              <span class="scope-label">数据范围</span>
-              <span class="scope-value">{{ scopeInfo.label }}</span>
-            </span>
-          </a-tooltip>
-
-          <span class="header-divider" aria-hidden="true" />
-
-          <span class="branch-pill" :title="branchName">
-            <BankOutlined />
-            <span class="branch-text">{{ branchName }}</span>
+          <span class="scope-pill" :class="auth.isAllScope ? 'is-all' : 'is-self'">
+            <GlobalOutlined v-if="auth.isAllScope" />
+            <LockOutlined v-else />
+            <span class="scope-value">{{ scopeInfo.label }}</span>
           </span>
 
           <a-dropdown v-model:open="userMenuOpen" placement="bottomRight" :trigger="['click']">

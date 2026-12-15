@@ -1,143 +1,57 @@
 <template>
   <div class="customer-page">
-    <!-- 顶部银行业务概览条 -->
-    <div class="summary-grid">
-      <div class="summary-card">
-        <div class="summary-label">当前筛选客户总数</div>
-        <div class="summary-value tabular-nums">{{ pagination.total }} <span class="summary-unit">户</span></div>
-        <div class="summary-sub">
-          {{ auth.isAllScope ? '全行客户台账视图' : `本人管户隔离视图（${auth.user?.realName || '客户经理'}）` }}
-        </div>
-      </div>
-      <div class="summary-card">
-        <div class="summary-label">本页客户管理资产 (AUM)</div>
-        <div class="summary-value gold-text tabular-nums">{{ formatWanYuan(pageTotalAum) }}</div>
-        <div class="summary-sub tabular-nums">精确合计：{{ formatCurrency(pageTotalAum) }}</div>
-      </div>
-      <div class="summary-card">
-        <div class="summary-label">本页高价值客群占比</div>
-        <div class="summary-value tabular-nums">{{ highValueCount }} <span class="summary-unit">/ {{ records.length }} 户</span></div>
-        <div class="summary-sub">大客户 / 合作伙伴 / 战略合作伙伴</div>
-      </div>
-      <div class="summary-card">
-        <div class="summary-label">活跃度风险关注</div>
-        <div class="summary-value" :class="warningOrNearCount > 0 ? 'warn-text' : 'ok-text'">
-          <span class="tabular-nums">{{ warningOrNearCount }}</span> <span class="summary-unit">户</span>
-        </div>
-        <div class="summary-sub">含流失预警及超150天临期未交易客户</div>
-      </div>
-    </div>
-
-    <!-- 主台账卡片 -->
     <div class="page-card">
-      <div class="section-header">
-        <div>
-          <div class="section-title">正式客户档案台账</div>
-          <div class="section-desc">维护零售与对公客户核心资产档案、敏感号码合规脱敏查阅、管户移交及历史金融业务订单闭环</div>
-        </div>
-        <a-space>
-          <a-button @click="fetchList">
-            <template #icon><ReloadOutlined /></template>
-            刷新
-          </a-button>
-          <a-button
-            v-if="auth.hasPerm('customer:info:manage')"
-            type="primary"
-            @click="openCreateModal"
+      <!-- 单行精简工具栏 -->
+      <div class="compact-toolbar">
+        <a-space :size="8" wrap>
+          <a-input
+            v-model:value="query.customerName"
+            placeholder="客户名称"
+            allow-clear
+            style="width: 160px"
+            @pressEnter="handleSearch"
+          />
+          <a-input
+            v-model:value="query.customerNo"
+            placeholder="客户编号"
+            allow-clear
+            style="width: 145px"
+            @pressEnter="handleSearch"
+          />
+          <a-select
+            v-model:value="query.customerLevel"
+            placeholder="客户等级"
+            allow-clear
+            style="width: 130px"
+            @change="handleSearch"
           >
-            <template #icon><PlusOutlined /></template>
-            新增正式客户
-          </a-button>
+            <a-select-option v-for="lvl in CUSTOMER_LEVELS" :key="lvl" :value="lvl">
+              {{ lvl }}
+            </a-select-option>
+          </a-select>
+          <a-select
+            v-model:value="query.status"
+            placeholder="状态"
+            allow-clear
+            style="width: 108px"
+            @change="handleSearch"
+          >
+            <a-select-option :value="1">正常</a-select-option>
+            <a-select-option :value="2">流失预警</a-select-option>
+            <a-select-option :value="0">已流失</a-select-option>
+          </a-select>
+          <a-button @click="handleSearch">查询</a-button>
+          <a-button @click="handleReset">重置</a-button>
         </a-space>
-      </div>
 
-      <!-- 多条件组合筛选栏 -->
-      <div class="filter-bar">
-        <a-form layout="inline" :model="query" class="filter-form" @finish="handleSearch">
-          <a-form-item label="客户编号">
-            <a-input
-              v-model:value="query.customerNo"
-              placeholder="如 BK2026..."
-              allow-clear
-              style="width: 155px"
-              @pressEnter="handleSearch"
-            />
-          </a-form-item>
-          <a-form-item label="客户名称">
-            <a-input
-              v-model:value="query.customerName"
-              placeholder="个人或企业名称"
-              allow-clear
-              style="width: 170px"
-              @pressEnter="handleSearch"
-            />
-          </a-form-item>
-          <a-form-item label="客户等级">
-            <a-select
-              v-model:value="query.customerLevel"
-              placeholder="全部等级"
-              allow-clear
-              style="width: 145px"
-            >
-              <a-select-option v-for="lvl in CUSTOMER_LEVELS" :key="lvl" :value="lvl">
-                {{ lvl }}
-              </a-select-option>
-            </a-select>
-          </a-form-item>
-          <a-form-item label="客群类型">
-            <a-select
-              v-model:value="query.customerType"
-              placeholder="全部类型"
-              allow-clear
-              style="width: 125px"
-            >
-              <a-select-option value="CORPORATE">对公客户</a-select-option>
-              <a-select-option value="RETAIL">零售客户</a-select-option>
-            </a-select>
-          </a-form-item>
-          <a-form-item label="所在地区">
-            <a-auto-complete
-              v-model:value="query.region"
-              :options="REGION_OPTIONS"
-              placeholder="如 华东-上海"
-              allow-clear
-              style="width: 135px"
-            />
-          </a-form-item>
-          <a-form-item v-if="auth.isAllScope" label="管户经理">
-            <a-select
-              v-model:value="query.managerId"
-              placeholder="全部经理"
-              allow-clear
-              style="width: 140px"
-            >
-              <a-select-option v-for="mgr in managerOptions" :key="mgr.id" :value="mgr.id">
-                {{ mgr.realName }}
-              </a-select-option>
-            </a-select>
-          </a-form-item>
-          <a-form-item label="状态">
-            <a-select
-              v-model:value="query.status"
-              placeholder="全部状态"
-              allow-clear
-              style="width: 120px"
-            >
-              <a-select-option :value="1">正常管户</a-select-option>
-              <a-select-option :value="2">流失预警</a-select-option>
-              <a-select-option :value="0">已流失</a-select-option>
-            </a-select>
-          </a-form-item>
-          <a-form-item>
-            <a-space>
-              <a-button type="primary" html-type="submit">
-                <template #icon><SearchOutlined /></template>
-                查询
-              </a-button>
-              <a-button @click="handleReset">重置</a-button>
-            </a-space>
-          </a-form-item>
-        </a-form>
+        <a-button
+          v-if="auth.hasPerm('customer:info:manage')"
+          type="primary"
+          @click="openCreateModal"
+        >
+          <template #icon><PlusOutlined /></template>
+          新增客户
+        </a-button>
       </div>
 
       <!-- 客户台账表格 -->
@@ -151,9 +65,9 @@
           pageSize: pagination.pageSize,
           total: pagination.total,
           showSizeChanger: true,
-          showTotal: (t) => `共 ${t} 户正式客户`
+          showTotal: (t) => `共 ${t} 户`
         }"
-        :scroll="{ x: 1220 }"
+        :scroll="{ x: 930 }"
         size="middle"
         @change="handleTableChange"
       >
@@ -168,13 +82,9 @@
                 <a-tag :color="record.customerType === 'CORPORATE' ? 'geekblue' : 'cyan'" class="compact-tag">
                   {{ record.customerType === 'CORPORATE' ? '对公' : '零售' }}
                 </a-tag>
-                <a-tooltip v-if="record.sourceChanceId" title="由营销机会开发成功自动转正建档">
-                  <a-tag color="gold" class="compact-tag">商机转正</a-tag>
-                </a-tooltip>
               </div>
               <div class="cust-meta-row">
                 <span class="code-text">{{ record.customerNo }}</span>
-                <span v-if="record.contactName" class="meta-divider">· 联系人：{{ record.contactName }}</span>
               </div>
             </div>
           </template>
@@ -860,14 +770,14 @@ const orderForm = reactive({
 });
 
 const columns = [
-  { title: '客户名称 / 编号', key: 'customerInfo', width: 255, fixed: 'left' },
-  { title: '客户等级', key: 'customerLevel', width: 130 },
-  { title: '管理资产 (AUM)', key: 'aumBalance', align: 'right', width: 170 },
-  { title: '联系电话（脱敏）', key: 'phone', width: 155 },
-  { title: '管户经理 / 地区', key: 'managerRegion', width: 145 },
-  { title: '最近业务与活跃度', key: 'activity', width: 175 },
-  { title: '状态', key: 'status', width: 105 },
-  { title: '操作', key: 'action', width: 225, fixed: 'right' }
+  { title: '客户 / 编号', key: 'customerInfo', width: 185 },
+  { title: '等级', key: 'customerLevel', width: 102 },
+  { title: '资产 (AUM)', key: 'aumBalance', align: 'right', width: 122 },
+  { title: '联系电话', key: 'phone', width: 128 },
+  { title: '经理 / 地区', key: 'managerRegion', width: 108 },
+  { title: '最近业务', key: 'activity', width: 98 },
+  { title: '状态', key: 'status', width: 78 },
+  { title: '操作', key: 'action', width: 155 }
 ];
 
 const orderColumns = [
@@ -1239,7 +1149,16 @@ onMounted(() => {
 .customer-page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+}
+
+.compact-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
 }
 
 .tabular-nums {

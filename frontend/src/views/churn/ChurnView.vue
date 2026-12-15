@@ -1,138 +1,49 @@
 <template>
   <div class="churn-page">
-    <!-- 顶部状态统计卡片（支持点击快捷筛选） -->
-    <div class="stats-grid">
-      <div
-        class="stat-card clickable"
-        :class="{ active: query.status === 0 }"
-        @click="quickFilterStatus(0)"
-      >
-        <div class="stat-top">
-          <span class="stat-label">预警中 · 待首次介入</span>
-          <WarningOutlined class="stat-icon warn" />
-        </div>
-        <div class="stat-num warn-text tabular-nums">{{ stats.warningCount }} <span class="unit">户</span></div>
-        <div class="stat-foot">超 {{ stats.thresholdDays || 180 }} 天无交易，急需回访触达</div>
-      </div>
-
-      <div
-        class="stat-card clickable"
-        :class="{ active: query.status === 1 }"
-        @click="quickFilterStatus(1)"
-      >
-        <div class="stat-top">
-          <span class="stat-label">暂缓流失 · 挽留跟进中</span>
-          <ClockCircleOutlined class="stat-icon info" />
-        </div>
-        <div class="stat-num info-text tabular-nums">{{ stats.reprievingCount }} <span class="unit">户</span></div>
-        <div class="stat-foot">已启动挽留措施，持续跟踪资金回流</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-top">
-          <span class="stat-label">在途预警风险敞口 AUM</span>
-          <SafetyCertificateOutlined class="stat-icon gold" />
-        </div>
-        <div class="stat-num gold-text tabular-nums">{{ formatWanYuan(stats.atRiskAum) }}</div>
-        <div class="stat-foot tabular-nums">精确敞口：{{ formatCurrency(stats.atRiskAum) }}</div>
-      </div>
-
-      <div
-        class="stat-card clickable"
-        :class="{ active: query.status === 3 || query.status === 2 }"
-        @click="quickFilterStatus(query.status === 3 ? 2 : 3)"
-      >
-        <div class="stat-top">
-          <span class="stat-label">已挽回 / 已确认流失</span>
-          <CheckCircleOutlined class="stat-icon ok" />
-        </div>
-        <div class="stat-num tabular-nums">
-          <span class="ok-text">{{ stats.recoveredCount }}</span>
-          <span class="slash">/</span>
-          <span class="danger-text">{{ stats.confirmedCount }}</span>
-          <span class="unit">户</span>
-        </div>
-        <div class="stat-foot">闭环挽回率：{{ recoveryRateText }}（点击切换查看）</div>
-      </div>
-    </div>
-
-    <!-- 预警检测提示条与主表格 -->
     <div class="page-card">
-      <div class="scan-banner">
-        <div class="scan-banner-left">
-          <div class="scan-badge">双通道反流失预警引擎</div>
-          <div class="scan-text">
-            系统每日凌晨 <strong>02:00</strong> 自动扫描全行超过 <strong>{{ stats.thresholdDays || 180 }} 天</strong> 未发生新金融交易的正常客户；
-            <template v-if="auth.isAllScope">
-              管理员与销售经理可随时手动触发全行幂等检测。
-            </template>
-            <template v-else>
-              当前为客户经理管户隔离视角，仅展示您名下需跟进的预警与流失记录。
-            </template>
-          </div>
-        </div>
-        <a-space>
-          <a-button @click="refreshAll">
-            <template #icon><ReloadOutlined /></template>
-            刷新
-          </a-button>
-          <a-button
+      <!-- 单行精简工具栏 -->
+      <div class="compact-toolbar">
+        <a-space :size="8" wrap>
+          <a-input
+            v-model:value="query.customerName"
+            placeholder="客户名称 / 编号"
+            allow-clear
+            style="width: 180px"
+            @pressEnter="handleSearch"
+          />
+          <a-input
             v-if="auth.isAllScope"
-            type="primary"
-            :loading="scanning"
-            class="scan-btn"
-            @click="handleManualScan"
+            v-model:value="query.managerName"
+            placeholder="客户经理"
+            allow-clear
+            style="width: 125px"
+            @pressEnter="handleSearch"
+          />
+          <a-select
+            v-model:value="query.status"
+            placeholder="流失状态"
+            allow-clear
+            style="width: 126px"
+            @change="handleSearch"
           >
-            <template #icon><ThunderboltOutlined /></template>
-            立即检测流失预警
-          </a-button>
+            <a-select-option :value="0">预警中</a-select-option>
+            <a-select-option :value="1">暂缓流失</a-select-option>
+            <a-select-option :value="2">确认流失</a-select-option>
+            <a-select-option :value="3">已挽回</a-select-option>
+          </a-select>
+          <a-button @click="handleSearch">查询</a-button>
+          <a-button @click="handleReset">重置</a-button>
         </a-space>
-      </div>
 
-      <!-- 多条件筛选栏 -->
-      <div class="filter-bar">
-        <a-form layout="inline" :model="query" class="filter-form" @finish="handleSearch">
-          <a-form-item label="客户名称 / 编号">
-            <a-input
-              v-model:value="query.customerName"
-              placeholder="输入客户名称或 BK 编号"
-              allow-clear
-              style="width: 195px"
-              @pressEnter="handleSearch"
-            />
-          </a-form-item>
-          <a-form-item v-if="auth.isAllScope" label="管户客户经理">
-            <a-input
-              v-model:value="query.managerName"
-              placeholder="如 王芳 / 陈浩"
-              allow-clear
-              style="width: 150px"
-              @pressEnter="handleSearch"
-            />
-          </a-form-item>
-          <a-form-item label="流失状态">
-            <a-select
-              v-model:value="query.status"
-              placeholder="全部状态"
-              allow-clear
-              style="width: 145px"
-            >
-              <a-select-option :value="0">预警中（待介入）</a-select-option>
-              <a-select-option :value="1">暂缓流失（跟进中）</a-select-option>
-              <a-select-option :value="2">确认流失（已归档）</a-select-option>
-              <a-select-option :value="3">已挽回（恢复正常）</a-select-option>
-            </a-select>
-          </a-form-item>
-          <a-form-item>
-            <a-space>
-              <a-button type="primary" html-type="submit">
-                <template #icon><SearchOutlined /></template>
-                查询
-              </a-button>
-              <a-button @click="handleReset">重置</a-button>
-            </a-space>
-          </a-form-item>
-        </a-form>
+        <a-button
+          v-if="auth.isAllScope"
+          type="primary"
+          :loading="scanning"
+          @click="handleManualScan"
+        >
+          <template #icon><ThunderboltOutlined /></template>
+          检测流失预警
+        </a-button>
       </div>
 
       <!-- 客户流失预警与挽留台账表 -->
@@ -146,7 +57,7 @@
           pageSize: pagination.pageSize,
           total: pagination.total,
           showSizeChanger: true,
-          showTotal: (t) => `共 ${t} 条流失管理记录`
+          showTotal: (t) => `共 ${t} 条`
         }"
         :scroll="{ x: 930 }"
         size="middle"
@@ -873,7 +784,16 @@ onMounted(() => {
 .churn-page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+}
+
+.compact-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
 }
 
 .tabular-nums {

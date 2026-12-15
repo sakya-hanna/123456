@@ -1,67 +1,54 @@
 <template>
   <div class="system-users-page">
     <div class="page-card">
-      <!-- 页头与操作区 -->
-      <div class="view-header">
-        <div>
-          <h2 class="view-title">员工账号与支行归属管理</h2>
-          <p class="view-subtitle">
-            统一管理行内管理人员及一线客户经理登录凭证、所属支行网点与 RBAC 角色绑定，所有变更实时纳入内控审计日志
-          </p>
-        </div>
-        <a-space>
-          <a-button @click="fetchUsers">
-            <template #icon><ReloadOutlined /></template>
-            刷新
-          </a-button>
-          <a-button
-            v-if="authStore.hasPerm('system:user')"
-            type="primary"
-            @click="openCreateModal"
+      <!-- 单行工具栏 -->
+      <div class="compact-toolbar">
+        <a-space :size="8" wrap>
+          <a-input
+            v-model:value="filters.keyword"
+            placeholder="搜索用户名 / 姓名 / 手机号"
+            allow-clear
+            style="width: 220px"
+            @pressEnter="handleSearch"
           >
-            <template #icon><UserAddOutlined /></template>
-            新增员工账号
-          </a-button>
+            <template #prefix><SearchOutlined style="color: #94a3b8" /></template>
+          </a-input>
+
+          <a-select
+            v-model:value="filters.roleId"
+            placeholder="角色"
+            allow-clear
+            style="width: 135px"
+            @change="handleSearch"
+          >
+            <a-select-option v-for="role in roleOptions" :key="role.id" :value="role.id">
+              {{ role.roleName }}
+            </a-select-option>
+          </a-select>
+
+          <a-select
+            v-model:value="filters.status"
+            placeholder="状态"
+            allow-clear
+            style="width: 110px"
+            @change="handleSearch"
+          >
+            <a-select-option :value="1">启用</a-select-option>
+            <a-select-option :value="0">禁用</a-select-option>
+          </a-select>
+
+          <a-button @click="handleSearch">查询</a-button>
+          <a-button @click="handleReset">重置</a-button>
         </a-space>
-      </div>
 
-      <!-- 多条件筛选栏 -->
-      <div class="filter-bar">
-        <a-input
-          v-model:value="filters.keyword"
-          placeholder="搜索用户名 / 员工姓名 / 手机号 / 支行"
-          allow-clear
-          style="width: 260px"
-          @pressEnter="handleSearch"
+        <a-button
+          v-if="authStore.hasPerm('system:user')"
+          type="primary"
+          @click="openCreateModal"
         >
-          <template #prefix><SearchOutlined style="color: #94a3b8" /></template>
-        </a-input>
-
-        <a-select
-          v-model:value="filters.roleId"
-          placeholder="全部系统角色"
-          allow-clear
-          style="width: 170px"
-          @change="handleSearch"
-        >
-          <a-select-option v-for="role in roleOptions" :key="role.id" :value="role.id">
-            {{ role.roleName }}
-          </a-select-option>
-        </a-select>
-
-        <a-select
-          v-model:value="filters.status"
-          placeholder="账号状态"
-          allow-clear
-          style="width: 130px"
-          @change="handleSearch"
-        >
-          <a-select-option :value="1">启用中</a-select-option>
-          <a-select-option :value="0">已禁用</a-select-option>
-        </a-select>
-
-        <a-button type="primary" @click="handleSearch">查询</a-button>
-        <a-button @click="handleReset">重置</a-button>
+          <template #icon><UserAddOutlined /></template>
+          新增员工
+        </a-button>
       </div>
 
       <!-- 员工账号表格 -->
@@ -561,6 +548,15 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.compact-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
 .view-header {
   display: flex;
   flex-wrap: wrap;

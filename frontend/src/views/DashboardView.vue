@@ -1,106 +1,12 @@
 <template>
   <div class="dashboard-cockpit">
-    <!-- 顶部银行经营驾驶舱欢迎横幅 -->
-    <section class="cockpit-hero">
-      <div class="hero-main">
-        <div class="hero-badge-row">
-          <span class="scope-pill" :class="overview.scopeMode === 'ALL' ? 'is-all' : 'is-self'">
-            <SafetyCertificateOutlined />
-            {{ overview.scopeMode === 'ALL' ? '全行全局数据视野 (ALL)' : '管户数据隔离视野 (SELF)' }}
-          </span>
-          <span class="branch-pill" v-if="authStore.user?.branchName">
-            {{ authStore.user.branchName }}
-          </span>
-          <span class="role-pill" v-if="authStore.user?.roleName">
-            {{ authStore.user.roleName }}
-          </span>
-        </div>
-
-        <h1 class="hero-title">
-          {{ greetingText }}，{{ authStore.user?.realName || '银行同仁' }}
-        </h1>
-        <p class="hero-subtitle">
-          <template v-if="overview.scopeMode === 'ALL'">
-            当前展示全行客户资产规模、商机推进漏斗与流失预警大盘；大客户及以上高价值客群贡献全行
-            <strong>{{ formatPercent(overview.highValueAumRatio) }}%</strong> 的管理金融资产（AUM）。
-          </template>
-          <template v-else>
-            当前已启用客户经理管户安全隔离，仅聚合您本人名下管户客户、负责商机与挽留任务；高价值客群占您管户总资产
-            <strong>{{ formatPercent(overview.highValueAumRatio) }}%</strong>。
-          </template>
-        </p>
-
-        <div
-          v-if="overview.silentAlertCandidates > 0 && authStore.hasPerm('churn:manage:view')"
-          class="proactive-risk-banner"
-          @click="router.push('/customer/churn')"
-        >
-          <WarningOutlined class="risk-icon" />
-          <span>
-            主动风控提示：检测到 <strong>{{ overview.silentAlertCandidates }}</strong> 户正常存量客户已超 180 天未发生新业务交易，建议立即执行流失预警扫描
-          </span>
-          <span class="risk-action">前往检测 <ArrowRightOutlined /></span>
-        </div>
-      </div>
-
-      <div class="hero-actions">
-        <div class="quick-nav-label">核心业务快捷直达</div>
-        <div class="quick-nav-grid">
-          <a-button
-            v-if="authStore.hasPerm('marketing:chance:view')"
-            class="hero-nav-btn"
-            @click="router.push('/marketing/chances')"
-          >
-            营销机会池
-          </a-button>
-          <a-button
-            v-if="authStore.hasPerm('marketing:plan:manage')"
-            class="hero-nav-btn"
-            @click="router.push('/marketing/plans')"
-          >
-            客户开发计划
-          </a-button>
-          <a-button
-            v-if="authStore.hasPerm('customer:info:manage')"
-            class="hero-nav-btn"
-            @click="router.push('/customer/list')"
-          >
-            正式客户档案
-          </a-button>
-          <a-button
-            v-if="authStore.hasPerm('churn:manage:view')"
-            class="hero-nav-btn"
-            @click="router.push('/customer/churn')"
-          >
-            流失风控挽留
-          </a-button>
-          <a-button
-            v-if="authStore.hasPerm('system:role')"
-            class="hero-nav-btn"
-            @click="router.push('/system/roles')"
-          >
-            权限与内控
-          </a-button>
-          <a-button
-            type="primary"
-            class="hero-refresh-btn"
-            :loading="loading"
-            @click="loadOverview"
-          >
-            <template #icon><ReloadOutlined /></template>
-            刷新看板
-          </a-button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 顶部 4 张金融感核心 KPI 指标卡 -->
     <a-spin :spinning="loading">
+      <!-- 顶部 4 张核心 KPI 指标卡 -->
       <a-row :gutter="[16, 16]" class="kpi-row">
         <a-col :xs="24" :sm="12" :xl="6">
           <div class="page-card kpi-card accent-navy">
             <div class="kpi-header">
-              <span class="kpi-title">正式管户客户总数</span>
+              <span class="kpi-title">正式客户总数</span>
               <span class="kpi-icon-box navy"><TeamOutlined /></span>
             </div>
             <div class="kpi-value-row">
@@ -108,9 +14,7 @@
               <span class="kpi-unit">户</span>
             </div>
             <div class="kpi-footer">
-              <span>正常存续 <strong class="num-inline">{{ overview.activeCustomers }}</strong> 户</span>
-              <span class="dot-sep">·</span>
-              <span>高价值客群 <strong class="num-inline gold-text">{{ overview.highValueCustomers }}</strong> 户</span>
+              <span>正常 {{ overview.activeCustomers }} · 高价值 {{ overview.highValueCustomers }}</span>
             </div>
           </div>
         </a-col>
@@ -118,7 +22,7 @@
         <a-col :xs="24" :sm="12" :xl="6">
           <div class="page-card kpi-card accent-gold">
             <div class="kpi-header">
-              <span class="kpi-title">管理金融资产总额 (AUM)</span>
+              <span class="kpi-title">管理资产总额 (AUM)</span>
               <span class="kpi-icon-box gold"><BankOutlined /></span>
             </div>
             <a-tooltip :title="`精确资产总额：${formatCurrencyYuan(overview.totalAum)}`">
@@ -129,9 +33,7 @@
               </div>
             </a-tooltip>
             <div class="kpi-footer">
-              <span>正常存量 <strong class="num-inline">{{ formatWanAmount(overview.activeAum) }}</strong> 万</span>
-              <span class="dot-sep">·</span>
-              <span>核心占比 <strong class="num-inline gold-text">{{ formatPercent(overview.highValueAumRatio) }}%</strong></span>
+              <span>高价值占比 {{ formatPercent(overview.highValueAumRatio) }}%</span>
             </div>
           </div>
         </a-col>
@@ -139,7 +41,7 @@
         <a-col :xs="24" :sm="12" :xl="6">
           <div class="page-card kpi-card accent-blue">
             <div class="kpi-header">
-              <span class="kpi-title">跟进开发中商机</span>
+              <span class="kpi-title">跟进中商机</span>
               <span class="kpi-icon-box blue"><RiseOutlined /></span>
             </div>
             <div class="kpi-value-row">
@@ -147,9 +49,7 @@
               <span class="kpi-unit">项</span>
             </div>
             <div class="kpi-footer">
-              <span>待指派线索 <strong class="num-inline">{{ overview.unassignedChances }}</strong> 项</span>
-              <span class="dot-sep">·</span>
-              <span>归档转化率 <strong class="num-inline emerald-text">{{ formatPercent(overview.chanceConversionRate) }}%</strong></span>
+              <span>待指派 {{ overview.unassignedChances }} · 转化率 {{ formatPercent(overview.chanceConversionRate) }}%</span>
             </div>
           </div>
         </a-col>
@@ -167,199 +67,62 @@
               <span class="kpi-unit">户</span>
             </div>
             <div class="kpi-footer">
-              <span>已确认流失 <strong class="num-inline coral-text">{{ overview.confirmedLossCount }}</strong> 户</span>
-              <span class="dot-sep">·</span>
-              <span>沉默待扫描 <strong class="num-inline">{{ overview.silentAlertCandidates }}</strong> 户</span>
+              <span>已流失 {{ overview.confirmedLossCount }} · 待扫描 {{ overview.silentAlertCandidates }}</span>
             </div>
           </div>
         </a-col>
       </a-row>
 
-      <!-- 中部 4 大自适应 ECharts 可视化图表 -->
+      <!-- 4 大核心 ECharts 可视化图表 -->
       <a-row :gutter="[16, 16]" class="charts-row">
-        <!-- 图表 1：五级客户构成环形图 -->
         <a-col :xs="24" :lg="12">
           <div class="page-card chart-card">
             <div class="section-head">
-              <div>
-                <h3 class="section-title">五级客群结构与资产分层</h3>
-                <p class="section-desc">覆盖普通客户至战略合作伙伴的客群梯队及对应 AUM 分布</p>
-              </div>
+              <h3 class="section-title">客群等级分布</h3>
               <a-radio-group v-model:value="levelChartMode" size="small" button-style="solid" @change="renderLevelChart">
-                <a-radio-button value="count">按客户户数</a-radio-button>
-                <a-radio-button value="aum">按资产规模</a-radio-button>
+                <a-radio-button value="count">按户数</a-radio-button>
+                <a-radio-button value="aum">按资产</a-radio-button>
               </a-radio-group>
             </div>
             <div v-if="hasCustomerData" ref="levelChartRef" class="echart-box"></div>
             <div v-else class="chart-empty-box">
-              <a-empty description="当前视角下暂无正式客户分层数据" />
+              <a-empty description="暂无客户数据" />
             </div>
           </div>
         </a-col>
 
-        <!-- 图表 2：营销机会转化漏斗图 -->
         <a-col :xs="24" :lg="12">
           <div class="page-card chart-card">
             <div class="section-head">
-              <div>
-                <h3 class="section-title">营销商机全周期转化漏斗</h3>
-                <p class="section-desc">从线索录入、主管指派、开发跟进到归档转正的推进效能</p>
-              </div>
-              <a-tag color="processing" class="metric-tag">
-                归档转化率 {{ formatPercent(overview.chanceConversionRate) }}%
-              </a-tag>
+              <h3 class="section-title">营销机会转化漏斗</h3>
             </div>
             <div v-if="hasChanceData" ref="funnelChartRef" class="echart-box"></div>
             <div v-else class="chart-empty-box">
-              <a-empty description="当前视角下暂无营销商机数据" />
+              <a-empty description="暂无商机数据" />
             </div>
           </div>
         </a-col>
 
-        <!-- 图表 3：地区客户与资产柱线双轴图 -->
         <a-col :xs="24" :lg="14">
           <div class="page-card chart-card">
             <div class="section-head">
-              <div>
-                <h3 class="section-title">重点区域客户密度与 AUM 规模分布</h3>
-                <p class="section-desc">左轴展示区域管理资产规模（万元），右轴展示管户数量（户）</p>
-              </div>
-              <span class="unit-hint">单位：万元 / 户</span>
+              <h3 class="section-title">区域客户与资产分布</h3>
             </div>
             <div v-if="hasRegionData" ref="regionChartRef" class="echart-box"></div>
             <div v-else class="chart-empty-box">
-              <a-empty description="当前视角下暂无地区客户资产分布数据" />
+              <a-empty description="暂无区域数据" />
             </div>
           </div>
         </a-col>
 
-        <!-- 图表 4：客户流失风控状态分布图 -->
         <a-col :xs="24" :lg="10">
           <div class="page-card chart-card">
             <div class="section-head">
-              <div>
-                <h3 class="section-title">客户流失预警与挽留闭环分布</h3>
-                <p class="section-desc">预警中、暂缓挽留、已确认流失与成功挽回各阶段态势</p>
-              </div>
-              <a-button
-                v-if="authStore.hasPerm('churn:manage:view')"
-                type="link"
-                size="small"
-                @click="router.push('/customer/churn')"
-              >
-                管理流失池
-              </a-button>
+              <h3 class="section-title">客户流失状态分布</h3>
             </div>
             <div v-if="hasChurnData" ref="churnChartRef" class="echart-box"></div>
             <div v-else class="chart-empty-box">
-              <a-empty description="当前管户运行稳健，暂无客户流失预警记录" />
-            </div>
-          </div>
-        </a-col>
-      </a-row>
-
-      <!-- 底部双栏：待关注流失预警清单 & 近期操作动态 -->
-      <a-row :gutter="[16, 16]" class="bottom-row">
-        <a-col :xs="24" :xl="13">
-          <div class="page-card panel-card">
-            <div class="section-head">
-              <div>
-                <h3 class="section-title">待关注高价值流失预警清单 (Top 5)</h3>
-                <p class="section-desc">按受影响客户 AUM 资产规模降序排列，优先保障核心客户留存</p>
-              </div>
-              <a-button
-                v-if="authStore.hasPerm('churn:manage:view')"
-                type="link"
-                size="small"
-                @click="router.push('/customer/churn')"
-              >
-                前往挽留工作台 <ArrowRightOutlined />
-              </a-button>
-            </div>
-
-            <div v-if="overview.topChurnWarnings?.length" class="warning-list">
-              <div
-                v-for="item in overview.topChurnWarnings"
-                :key="item.id"
-                class="warning-item"
-              >
-                <div class="warning-left">
-                  <div class="warning-title-line">
-                    <span class="customer-name">{{ item.customerName }}</span>
-                    <span class="customer-no">{{ item.customerNo }}</span>
-                    <a-tag :color="levelTagColor(item.customerLevel)" class="compact-tag">
-                      {{ item.customerLevel }}
-                    </a-tag>
-                  </div>
-                  <div class="warning-meta-line">
-                    <span>管户经理：<strong>{{ item.managerName || '—' }}</strong></span>
-                    <span class="dot-sep">·</span>
-                    <span>上次交易：{{ formatDate(item.lastOrderTime) }}</span>
-                    <span class="dot-sep">·</span>
-                    <span>预警时间：{{ formatDate(item.warningTime) }}</span>
-                  </div>
-                </div>
-                <div class="warning-right">
-                  <div class="warning-aum">
-                    <span class="aum-caption">涉及 AUM</span>
-                    <span class="aum-amount">{{ formatCurrencyYuan(item.aumBalance) }}</span>
-                  </div>
-                  <span class="churn-badge" :class="item.status === 0 ? 'is-warning' : 'is-reprieving'">
-                    {{ item.statusLabel }}
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div v-else class="panel-empty">
-              <CheckCircleOutlined class="healthy-icon" />
-              <div class="healthy-title">当前无待处置流失预警客户</div>
-              <div class="healthy-sub">管户客群资产关系保持稳定，可定期执行超期未交易客户扫描</div>
-            </div>
-          </div>
-        </a-col>
-
-        <a-col :xs="24" :xl="11">
-          <div class="page-card panel-card">
-            <div class="section-head">
-              <div>
-                <h3 class="section-title">近期关键业务与内控动态</h3>
-                <p class="section-desc">
-                  {{ overview.scopeMode === 'ALL' ? '全行最新 8 条核心业务流转与权限审计记录' : '与您相关的最新 8 条商机指派及业务操作记录' }}
-                </p>
-              </div>
-              <a-button
-                v-if="authStore.hasPerm('system:log')"
-                type="link"
-                size="small"
-                @click="router.push('/system/logs')"
-              >
-                全部审计日志 <ArrowRightOutlined />
-              </a-button>
-            </div>
-
-            <div v-if="overview.recentLogs?.length" class="activity-feed">
-              <div v-for="log in overview.recentLogs" :key="log.id" class="activity-row">
-                <div class="activity-dot" :class="moduleDotClass(log.module)"></div>
-                <div class="activity-body">
-                  <div class="activity-top">
-                    <div class="activity-badges">
-                      <span class="module-pill">{{ log.module }}</span>
-                      <span class="action-text">{{ log.action }}</span>
-                    </div>
-                    <span class="activity-time">
-                      <ClockCircleOutlined /> {{ formatDateTime(log.createdAt) }}
-                    </span>
-                  </div>
-                  <div class="activity-desc">
-                    <span class="operator-chip" v-if="log.operatorName">{{ log.operatorName }}</span>
-                    {{ log.targetDesc }}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div v-else class="panel-empty">
-              <FileSearchOutlined class="healthy-icon muted" />
-              <div class="healthy-title">暂无近期操作动态</div>
+              <a-empty description="暂无流失预警记录" />
             </div>
           </div>
         </a-col>

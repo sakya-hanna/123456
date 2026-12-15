@@ -1,56 +1,40 @@
 <template>
   <div class="dev-plan-page">
     <div class="page-card">
-      <!-- 顶部页头与状态快筛 -->
-      <div class="header-row">
-        <div>
-          <div class="section-title">客户开发计划与转正工作台</div>
-          <div class="section-sub">
-            面向已指派商机记录多轮拜访与方案推进效果，达成合作意向后一键事务转正生成正式银行客户档案
-          </div>
-        </div>
-        <a-radio-group v-model:value="quickStatus" button-style="solid" @change="onQuickStatusChange">
-          <a-radio-button value="ALL">全部已派单</a-radio-button>
-          <a-radio-button :value="1">跟进开发中</a-radio-button>
-          <a-radio-button :value="2">已转正建档</a-radio-button>
-          <a-radio-button :value="3">失败已归档</a-radio-button>
-        </a-radio-group>
-      </div>
-
-      <!-- 多条件筛选栏 -->
-      <div class="filter-bar">
-        <a-input
-          v-model:value="filters.customerName"
-          placeholder="客户名称检索"
-          allow-clear
-          style="width: 200px"
-          @pressEnter="handleSearch"
-        />
-        <a-input
-          v-model:value="filters.summary"
-          placeholder="商机业务概要关键词"
-          allow-clear
-          style="width: 220px"
-          @pressEnter="handleSearch"
-        />
-        <a-input
-          v-model:value="filters.contactName"
-          placeholder="联系人姓名"
-          allow-clear
-          style="width: 150px"
-          @pressEnter="handleSearch"
-        />
-        <a-space>
-          <a-button type="primary" ghost @click="handleSearch">
-            <template #icon><SearchOutlined /></template>
-            查询
-          </a-button>
+      <!-- 单行工具栏 -->
+      <div class="compact-toolbar">
+        <a-space :size="8" wrap>
+          <a-input
+            v-model:value="filters.customerName"
+            placeholder="客户名称"
+            allow-clear
+            style="width: 165px"
+            @pressEnter="handleSearch"
+          />
+          <a-input
+            v-model:value="filters.summary"
+            placeholder="业务概要"
+            allow-clear
+            style="width: 175px"
+            @pressEnter="handleSearch"
+          />
+          <a-input
+            v-model:value="filters.contactName"
+            placeholder="联系人"
+            allow-clear
+            style="width: 120px"
+            @pressEnter="handleSearch"
+          />
+          <a-button @click="handleSearch">查询</a-button>
           <a-button @click="resetFilters">重置</a-button>
-          <a-button @click="fetchChances" :loading="loading">
-            <template #icon><ReloadOutlined /></template>
-            刷新
-          </a-button>
         </a-space>
+
+        <a-radio-group v-model:value="quickStatus" size="middle" button-style="solid" @change="onQuickStatusChange">
+          <a-radio-button value="ALL">全部</a-radio-button>
+          <a-radio-button :value="1">开发中</a-radio-button>
+          <a-radio-button :value="2">已转正</a-radio-button>
+          <a-radio-button :value="3">已失败</a-radio-button>
+        </a-radio-group>
       </div>
 
       <!-- 已指派商机列表 -->
@@ -60,7 +44,7 @@
         :data-source="chances"
         :loading="loading"
         :pagination="paginationConfig"
-        :scroll="{ x: 1120 }"
+        :scroll="{ x: 920 }"
         size="middle"
         @change="onTableChange"
       >
@@ -123,8 +107,7 @@
                 :ghost="record.devStatus === 1"
                 @click="openPlanDrawer(record)"
               >
-                <template #icon><ScheduleOutlined /></template>
-                {{ record.devStatus === 1 ? '维护计划 / 归档' : '查看跟进档案' }}
+                {{ record.devStatus === 1 ? '开发计划' : '查看' }}
               </a-button>
               <a-button
                 v-if="record.convertedCustomerNo"
@@ -546,12 +529,12 @@ const filters = reactive({
 });
 
 const chanceColumns = [
-  { title: '已指派客户与商机概要', key: 'customer', width: 320 },
-  { title: '联系人与地区', key: 'contact', width: 185 },
-  { title: '负责经理', key: 'assignee', width: 150 },
-  { title: '计划执行与转化进度', key: 'progress', width: 200 },
-  { title: '当前状态', key: 'devStatus', width: 150 },
-  { title: '操作', key: 'actions', fixed: 'right', width: 205 }
+  { title: '客户 / 概要', key: 'customer', width: 245 },
+  { title: '联系人 / 地区', key: 'contact', width: 155 },
+  { title: '负责经理', key: 'assignee', width: 115 },
+  { title: '推进进度', key: 'progress', width: 155 },
+  { title: '状态', key: 'devStatus', width: 120 },
+  { title: '操作', key: 'actions', width: 130 }
 ];
 
 const paginationConfig = computed(() => ({
@@ -826,6 +809,15 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.compact-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
 .header-row {
   display: flex;
   align-items: flex-start;
