@@ -161,7 +161,24 @@
               </div>
               <div class="hero-summary">{{ activeChance.summary }}</div>
               <div class="hero-meta">
-                <span>对接人：{{ activeChance.contactName || '-' }}（{{ activeChance.phone || activeChance.maskedPhone }}）</span>
+                <span>
+                  对接人：{{ activeChance.contactName || '-' }}（{{
+                    revealDrawerPhone && activeChance.phone
+                      ? activeChance.phone
+                      : activeChance.maskedPhone || '-'
+                  }}）
+                  <a-button
+                    v-if="auth.hasPerm('customer:phone:plain') && activeChance.phone"
+                    type="link"
+                    size="small"
+                    style="padding: 0 4px; height: auto"
+                    :title="revealDrawerPhone ? '隐藏号码' : '查看明文号码'"
+                    @click="revealDrawerPhone = !revealDrawerPhone"
+                  >
+                    <EyeInvisibleOutlined v-if="revealDrawerPhone" />
+                    <EyeOutlined v-else />
+                  </a-button>
+                </span>
                 <span>地区：{{ activeChance.region }}</span>
                 <span>负责经理：{{ activeChance.assigneeName }}</span>
                 <span>预计成功率：{{ activeChance.successRate }}%</span>
@@ -497,6 +514,8 @@ import {
   CheckCircleFilled,
   CheckCircleOutlined,
   CloseCircleOutlined,
+  EyeInvisibleOutlined,
+  EyeOutlined,
   FieldTimeOutlined,
   PlusOutlined,
   ReloadOutlined,
@@ -512,6 +531,7 @@ const route = useRoute();
 const router = useRouter();
 
 const loading = ref(false);
+const revealDrawerPhone = ref(false);
 const chances = ref([]);
 const total = ref(0);
 const quickStatus = ref('ALL');
@@ -669,6 +689,7 @@ async function loadPlansForActiveChance() {
 
 async function openPlanDrawer(record) {
   activeChance.value = { ...record };
+  revealDrawerPhone.value = false;
   editingPlanId.value = null;
   newPlanForm.planDate = dayjs().format('YYYY-MM-DD');
   newPlanForm.planItem = '';

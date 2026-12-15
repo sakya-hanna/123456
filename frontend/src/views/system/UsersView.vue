@@ -67,10 +67,12 @@
       <!-- 员工账号表格 -->
       <a-table
         row-key="id"
+        size="middle"
         :columns="columns"
         :data-source="userList"
         :loading="loading"
         :pagination="pagination"
+        :scroll="{ x: 1260 }"
         @change="handleTableChange"
       >
         <template #bodyCell="{ column, record }">

@@ -63,10 +63,12 @@
       <!-- 审计日志数据表 -->
       <a-table
         row-key="id"
+        size="middle"
         :columns="columns"
         :data-source="logList"
         :loading="loading"
         :pagination="pagination"
+        :scroll="{ x: 1120 }"
         @change="handleTableChange"
       >
         <template #bodyCell="{ column, record }">
@@ -150,13 +152,13 @@ const pagination = reactive({
 });
 
 const columns = [
-  { title: '流水号', key: 'id', width: 90 },
-  { title: '业务模块', key: 'module', width: 125 },
-  { title: '操作动作', key: 'action', width: 155 },
-  { title: '操作员工', key: 'operatorName', width: 125 },
-  { title: '审计对象与变更摘要', key: 'targetDesc', ellipsis: true },
-  { title: '终端 IP', key: 'ipAddress', width: 135 },
-  { title: '记录时间', key: 'createdAt', width: 180 }
+  { title: '流水号', key: 'id', width: 82 },
+  { title: '业务模块', key: 'module', width: 115 },
+  { title: '操作动作', key: 'action', width: 145 },
+  { title: '操作员工', key: 'operatorName', width: 110 },
+  { title: '审计对象与变更摘要', key: 'targetDesc', width: 370, ellipsis: true },
+  { title: '终端 IP', key: 'ipAddress', width: 125 },
+  { title: '记录时间', key: 'createdAt', width: 170 }
 ];
 
 function formatDateTime(val) {

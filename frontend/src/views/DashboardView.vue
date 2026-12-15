@@ -721,14 +721,14 @@ function renderRegionChart() {
     },
     legend: {
       top: 0,
-      right: 8,
+      left: 'center',
       textStyle: { color: '#475569', fontSize: 12 },
       data: ['AUM 资产规模 (万元)', '管户数量 (户)']
     },
     grid: {
       left: 16,
       right: 16,
-      top: 38,
+      top: 48,
       bottom: 12,
       containLabel: true
     },
@@ -742,6 +742,7 @@ function renderRegionChart() {
       {
         type: 'value',
         name: '万元',
+        nameGap: 14,
         nameTextStyle: { color: '#64748b', fontSize: 11 },
         splitLine: { lineStyle: { color: '#eef2f7', type: 'dashed' } },
         axisLabel: { color: '#64748b', fontSize: 11 }
@@ -749,6 +750,7 @@ function renderRegionChart() {
       {
         type: 'value',
         name: '户数',
+        nameGap: 14,
         minInterval: 1,
         nameTextStyle: { color: '#64748b', fontSize: 11 },
         splitLine: { show: false },
@@ -1103,15 +1105,17 @@ onBeforeUnmount(() => {
 }
 
 .hero-refresh-btn {
-  background: #c89b3c;
-  border-color: #c89b3c;
-  color: #0b1f3a;
+  background: linear-gradient(135deg, #d8b25c 0%, #c89b3c 100%) !important;
+  border-color: #e5c36b !important;
+  color: #0b1f3a !important;
   font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
 }
 
-.hero-refresh-btn:hover {
-  background: #d8ae52 !important;
-  border-color: #d8ae52 !important;
+.hero-refresh-btn:hover,
+.hero-refresh-btn:focus {
+  background: linear-gradient(135deg, #e5c36b 0%, #d4a644 100%) !important;
+  border-color: #f3d689 !important;
   color: #0b1f3a !important;
 }
 

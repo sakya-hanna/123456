@@ -335,7 +335,9 @@
             <a-form-item label="预计成功几率 (%)" name="successRate">
               <div class="slider-input-row">
                 <a-slider v-model:value="chanceForm.successRate" :min="0" :max="100" class="flex-slider" />
-                <a-input-number v-model:value="chanceForm.successRate" :min="0" :max="100" style="width: 78px" />
+                <a-form-item-rest>
+                  <a-input-number v-model:value="chanceForm.successRate" :min="0" :max="100" style="width: 78px" />
+                </a-form-item-rest>
               </div>
             </a-form-item>
           </a-col>

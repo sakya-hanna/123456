@@ -103,6 +103,7 @@
           :columns="tableColumns"
           :data-source="roles"
           :pagination="false"
+          :scroll="{ x: 1120 }"
         >
           <template #bodyCell="{ column, record }">
             <template v-if="column.key === 'roleName'">
@@ -339,14 +340,14 @@ const roleRules = {
 };
 
 const tableColumns = [
-  { title: '角色名称', key: 'roleName', width: 180 },
-  { title: '角色编码', key: 'roleCode', width: 170 },
-  { title: '数据权限口径', key: 'dataScope', width: 190 },
-  { title: '在岗人数', dataIndex: 'userCount', key: 'userCount', width: 100 },
-  { title: '授权权限数', key: 'permCount', width: 130 },
-  { title: '职责说明', dataIndex: 'remark', key: 'remark', ellipsis: true },
-  { title: '最近更新时间', key: 'updatedAt', width: 175 },
-  { title: '操作', key: 'action', width: 130 }
+  { title: '角色名称', key: 'roleName', width: 175 },
+  { title: '角色编码', key: 'roleCode', width: 165 },
+  { title: '数据权限口径', key: 'dataScope', width: 185 },
+  { title: '在岗人数', dataIndex: 'userCount', key: 'userCount', width: 95 },
+  { title: '授权权限数', key: 'permCount', width: 120 },
+  { title: '职责说明', dataIndex: 'remark', key: 'remark', width: 220, ellipsis: true },
+  { title: '最近更新时间', key: 'updatedAt', width: 170 },
+  { title: '操作', key: 'action', width: 145, fixed: 'right' }
 ];
 
 const allPermCodes = computed(() =>
@@ -540,6 +541,7 @@ onMounted(() => {
 
 .role-card-top {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
@@ -550,11 +552,13 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .role-icon {
   width: 38px;
   height: 38px;
+  flex-shrink: 0;
   border-radius: 10px;
   display: inline-flex;
   align-items: center;
@@ -575,6 +579,7 @@ onMounted(() => {
 .role-name-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -582,6 +587,7 @@ onMounted(() => {
   font-size: 15.5px;
   font-weight: 700;
   color: #0b1f3a;
+  white-space: nowrap;
 }
 
 .mini-tag {

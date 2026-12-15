@@ -148,7 +148,7 @@
           showSizeChanger: true,
           showTotal: (t) => `共 ${t} 条流失管理记录`
         }"
-        :scroll="{ x: 1200 }"
+        :scroll="{ x: 930 }"
         size="middle"
         @change="handleTableChange"
       >
@@ -307,7 +307,7 @@
     <a-drawer
       v-model:open="drawerOpen"
       :title="activeChurn ? `${activeChurn.customerName} · 暂缓流失与客户挽留工作台` : '客户挽留工作台'"
-      width="700"
+      width="620"
       destroy-on-close
     >
       <template v-if="activeChurn">
@@ -618,13 +618,13 @@ const confirmForm = reactive({
 });
 
 const columns = [
-  { title: '预警客户 / 等级', key: 'customerInfo', width: 250, fixed: 'left' },
-  { title: '涉及资产 (AUM)', key: 'aumBalance', align: 'right', width: 165 },
-  { title: '管户经理', key: 'managerName', width: 120 },
-  { title: '未交易风险天数', key: 'riskDays', width: 195 },
-  { title: '挽留跟进频次', key: 'reprieveCount', width: 135 },
-  { title: '当前状态 / 节点', key: 'status', width: 155 },
-  { title: '操作', key: 'action', width: 185, fixed: 'right' }
+  { title: '预警客户 / 等级', key: 'customerInfo', width: 195 },
+  { title: '涉及资产 (AUM)', key: 'aumBalance', align: 'right', width: 130 },
+  { title: '管户经理', key: 'managerName', width: 85 },
+  { title: '未交易风险天数', key: 'riskDays', width: 150 },
+  { title: '挽留跟进频次', key: 'reprieveCount', width: 95 },
+  { title: '当前状态 / 节点', key: 'status', width: 115 },
+  { title: '操作', key: 'action', width: 160 }
 ];
 
 const recoveryRateText = computed(() => {
@@ -1250,10 +1250,13 @@ onMounted(() => {
   border-radius: 12px;
   padding: 16px 18px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 16px;
   margin-bottom: 16px;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .churn-hero-title {
